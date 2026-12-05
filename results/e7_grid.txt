@@ -1,0 +1,67 @@
+--- Störmer–Verlet
+h = 1 µs   : ok           largest |energy error| = 6.656e-08 J (6.79e-06% of ball energy); bounce = 0.475 m; runtime 488.6 s
+h = 2 µs   : ok           largest |energy error| = 2.794e-07 J (2.85e-05% of ball energy); bounce = 0.475 m; runtime 242.0 s
+h = 5 µs   : ok           largest |energy error| = 2.451e-06 J (0.00025% of ball energy); bounce = 0.475 m; runtime 98.9 s
+h = 10 µs  : ok           largest |energy error| = 5.999e-06 J (0.000612% of ball energy); bounce = 0.475 m; runtime 50.1 s
+h = 20 µs  : ok           largest |energy error| = 2.590e-05 J (0.00264% of ball energy); bounce = 0.474 m; runtime 24.2 s
+h = 50 µs  : ok           largest |energy error| = 2.930e-04 J (0.0299% of ball energy); bounce = 0.476 m; runtime 10.0 s
+h = 100 µs : ok           largest |energy error| = 6.063e-04 J (0.0618% of ball energy); bounce = 0.474 m; runtime 5.0 s
+h = 200 µs : ok           largest |energy error| = 4.294e-03 J (0.438% of ball energy); bounce = 0.473 m; runtime 2.7 s
+h = 300 µs : ok           largest |energy error| = 1.112e-02 J (1.13% of ball energy); bounce = 0.475 m; runtime 1.8 s
+h = 400 µs : ok           largest |energy error| = 1.468e-01 J (15% of ball energy); bounce = 0.482 m; runtime 1.3 s
+h = 500 µs : ok           largest |energy error| = 2.794e-02 J (2.85% of ball energy); bounce = 0.476 m; runtime 1.1 s
+h = 600 µs : ruined       largest |energy error| = 3.844e+01 J (3.92e+03% of ball energy); bounce = nan m; runtime 0.7 s
+h = 700 µs : ruined       largest |energy error| = 5.452e+01 J (5.56e+03% of ball energy); bounce = nan m; runtime 0.8 s
+h = 800 µs : fell through largest |energy error| = 4.057e+03 J (4.14e+05% of ball energy); bounce = nan m; runtime 0.7 s
+h = 1 ms   : fell through largest |energy error| = 1.210e+05 J (1.23e+07% of ball energy); bounce = nan m; runtime 0.5 s
+h = 1.2 ms : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.1 s
+h = 1.4 ms : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.1 s
+h = 1.6 ms : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 2 ms   : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 5 ms   : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+local log-log slopes of the energy error (between neighbouring h): 2.07, 2.37, 1.29, 2.11, 2.65, 1.05, 2.82, 2.35, 8.97, -7.44
+--- Explicit Euler
+h = 1 µs   : ok           largest |energy error| = 3.341e-02 J (3.41% of ball energy); bounce = 0.477 m; runtime 251.1 s
+h = 2 µs   : ok           largest |energy error| = 1.429e-01 J (14.6% of ball energy); bounce = 0.483 m; runtime 125.3 s
+h = 5 µs   : ruined       largest |energy error| = 1.863e+01 J (1.9e+03% of ball energy); bounce = nan m; runtime 49.7 s
+h = 10 µs  : ruined       largest |energy error| = 7.348e+03 J (7.49e+05% of ball energy); bounce = nan m; runtime 24.9 s
+h = 20 µs  : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 9.7 s
+h = 50 µs  : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 2.3 s
+h = 100 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.7 s
+h = 200 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.2 s
+h = 300 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.1 s
+h = 400 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.1 s
+h = 500 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 600 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 700 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 800 µs : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 1 ms   : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 1.2 ms : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 1.4 ms : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 1.6 ms : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 2 ms   : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+h = 5 ms   : exploded     largest |energy error| = inf J (inf% of ball energy); bounce = nan m; runtime 0.0 s
+local log-log slopes of the energy error (between neighbouring h): 2.10
+--- Implicit Euler
+h = 1 µs   : ok           largest |energy error| = 1.933e-02 J (1.97% of ball energy); bounce = 0.469 m; runtime 8056.8 s
+h = 2 µs   : ok           largest |energy error| = 3.368e-02 J (3.43% of ball energy); bounce = 0.467 m; runtime 4643.7 s
+h = 5 µs   : ok           largest |energy error| = 4.787e-02 J (4.88% of ball energy); bounce = 0.465 m; runtime 1923.1 s
+h = 10 µs  : ok           largest |energy error| = 5.321e-02 J (5.42% of ball energy); bounce = 0.465 m; runtime 1025.9 s
+h = 20 µs  : ok           largest |energy error| = 6.236e-02 J (6.36% of ball energy); bounce = 0.465 m; runtime 519.0 s
+h = 50 µs  : ok           largest |energy error| = 8.551e-02 J (8.72% of ball energy); bounce = 0.463 m; runtime 211.4 s
+h = 100 µs : ok           largest |energy error| = 1.150e-01 J (11.7% of ball energy); bounce = 0.458 m; runtime 119.3 s
+h = 200 µs : ok           largest |energy error| = 1.545e-01 J (15.7% of ball energy); bounce = 0.450 m; runtime 65.9 s
+h = 300 µs : ok           largest |energy error| = 1.816e-01 J (18.5% of ball energy); bounce = 0.442 m; runtime 43.5 s
+h = 400 µs : ok           largest |energy error| = 2.042e-01 J (20.8% of ball energy); bounce = 0.434 m; runtime 35.5 s
+h = 500 µs : ok           largest |energy error| = 2.240e-01 J (22.8% of ball energy); bounce = 0.427 m; runtime 29.4 s
+h = 600 µs : ok           largest |energy error| = 2.430e-01 J (24.8% of ball energy); bounce = 0.420 m; runtime 23.8 s
+h = 700 µs : ok           largest |energy error| = 2.635e-01 J (26.9% of ball energy); bounce = 0.413 m; runtime 20.7 s
+h = 800 µs : ok           largest |energy error| = 2.855e-01 J (29.1% of ball energy); bounce = 0.406 m; runtime 18.1 s
+h = 1 ms   : ok           largest |energy error| = 3.320e-01 J (33.8% of ball energy); bounce = 0.394 m; runtime 15.2 s
+h = 1.2 ms : ok           largest |energy error| = 3.795e-01 J (38.7% of ball energy); bounce = 0.382 m; runtime 12.0 s
+h = 1.4 ms : ok           largest |energy error| = 4.248e-01 J (43.3% of ball energy); bounce = 0.370 m; runtime 11.0 s
+h = 1.6 ms : ok           largest |energy error| = 4.658e-01 J (47.5% of ball energy); bounce = 0.360 m; runtime 9.7 s
+h = 2 ms   : ok           largest |energy error| = 5.336e-01 J (54.4% of ball energy); bounce = 0.339 m; runtime 8.0 s
+h = 5 ms   : fell through largest |energy error| = 4.149e+00 J (423% of ball energy); bounce = nan m; runtime 3.3 s
+local log-log slopes of the energy error (between neighbouring h): 0.80, 0.38, 0.15, 0.23, 0.34, 0.43, 0.43, 0.40, 0.41, 0.42, 0.45, 0.52, 0.60, 0.68, 0.73, 0.73, 0.69, 0.61
+Runtimes were measured with several runs in parallel, one CPU core each.

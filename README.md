@@ -171,7 +171,7 @@ went into making the sheet vibrate, and that energy is still in the system.
 | E4 | Verlet is safe below about 0.5 ms (contact sets the limit). Explicit Euler is never safe. Implicit Euler never explodes, but at 5 ms the ball falls through the sheet. | `e4_stability.png` |
 | E5 | With Implicit Euler the ball bounces lower and lower as the time step grows (0.46 m down to 0.34 m). | `e5_motion.png` |
 | E6 | Real friction gives the same energy loss for any small time step. Implicit Euler's fake friction changes with the time step. With strong drag the ball comes to rest. | `e6_*.png` |
-| E7 | All three methods on ONE grid of 20 time steps, 1 µs to 5 ms. Explicit Euler only works at 1–2 µs. Verlet's error shrinks 4× each time the step halves and it works up to 0.5 ms. Implicit Euler still loses 3% of the energy at 2 µs. For about 3% error, Verlet needs ~1 s of computer time, Explicit Euler ~250 s and Implicit Euler ~4,600 s. | `e7_grid.png` |
+| E7 | All three methods on ONE grid of 20 time steps, 1 µs to 5 ms. Explicit Euler only works at 1–2 µs. Verlet's error shrinks 4× each time the step halves and it works up to 0.5 ms. Implicit Euler still loses 2% of the energy at 1 µs. For about 3% error, Verlet needs ~1 s of computer time, Explicit Euler ~250 s and Implicit Euler ~4,600 s. | `e7_grid.png` |
 
 ![E7: energy error, cost and bounce height for every method and time step](figures/e7_grid.png)
 
