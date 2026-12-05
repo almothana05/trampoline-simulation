@@ -1,0 +1,25 @@
+Fastest vibration, flat sheet:        w_max = 1389 rad/s -> Verlet limit 2/w = 1.44e-03 s
+Fastest vibration, ball pressed in:   w_max = 3061 rad/s -> Verlet limit 2/w = 6.53e-04 s
+Verlet h = 0.0002: largest |energy error| = 0.00429 J -> stable
+Verlet h = 0.0003: largest |energy error| = 0.0111 J -> stable
+Verlet h = 0.0004: largest |energy error| = 0.147 J -> stable
+Verlet h = 0.0005: largest |energy error| = 0.0279 J -> stable
+Verlet h = 0.0006: largest |energy error| = 38.4 J -> UNSTABLE
+Verlet h = 0.0007: largest |energy error| = 54.5 J -> UNSTABLE
+Verlet h = 0.0008: largest |energy error| = 4.06e+03 J -> UNSTABLE
+Verlet h = 0.001: largest |energy error| = 1.21e+05 J -> UNSTABLE
+Verlet h = 0.0012: largest |energy error| = inf J -> UNSTABLE (exploded at t = 0.348 s)
+Verlet h = 0.0014: largest |energy error| = inf J -> UNSTABLE (exploded at t = 0.343 s)
+Verlet h = 0.0016: largest |energy error| = inf J -> UNSTABLE (exploded at t = 0.056 s)
+Explicit Euler h = 1e-05: energy error passes the ball's energy at t = 0.49200000000000005 s
+Explicit Euler h = 2e-05: energy error passes the ball's energy at t = 0.404 s
+Explicit Euler h = 5e-05: energy error passes the ball's energy at t = 0.36000000000000004 s
+Explicit Euler h = 0.0001: energy error passes the ball's energy at t = 0.20600000000000002 s
+Explicit Euler h = 0.0002: energy error passes the ball's energy at t = 0.10600000000000001 s
+Explicit Euler h = 0.0005: energy error passes the ball's energy at t = 0.05 s
+Implicit Euler h = 0.0001: finite = True, energy lost by T = 11.7% of the ball's energy
+Implicit Euler h = 0.0002: finite = True, energy lost by T = 15.7% of the ball's energy
+Implicit Euler h = 0.0005: finite = True, energy lost by T = 22.8% of the ball's energy
+Implicit Euler h = 0.001: finite = True, energy lost by T = 33.8% of the ball's energy
+Implicit Euler h = 0.002: finite = True, energy lost by T = 54.4% of the ball's energy
+Implicit Euler h = 0.005: finite = True, energy lost by T = -109.8% of the ball's energy  -> BALL FELL THROUGH THE SHEET (contact not resolved; energy meaningless)

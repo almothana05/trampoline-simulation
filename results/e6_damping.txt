@@ -1,0 +1,8 @@
+PHYSICAL: Verlet with drag gamma = 0.5, h = 0.0001: energy change at T = -0.3915 J
+PHYSICAL: Verlet with drag gamma = 0.5, h = 5e-05: energy change at T = -0.3917 J
+NUMERICAL: Implicit Euler (no drag), h = 0.002: energy change at T = -0.5336 J
+NUMERICAL: Implicit Euler (no drag), h = 0.001: energy change at T = -0.3320 J
+NUMERICAL: Implicit Euler (no drag), h = 0.0005: energy change at T = -0.2240 J
+NUMERICAL: Implicit Euler (no drag), h = 0.0002: energy change at T = -0.1545 J
+NUMERICAL: Implicit Euler (no drag), h = 0.0001: energy change at T = -0.1150 J
+Ball at rest: in the last 0.5 s the ball bottom stays between -0.0366 and -0.0276 m; kinetic energy at end 1.52e-03 J

@@ -1,0 +1,79 @@
+﻿=== e2 ===
+    running Störmer–Verlet  h = 5e-05   T = 1.2 s
+    running Störmer–Verlet  h = 0.0001  T = 1.2 s
+    running Störmer–Verlet  h = 0.0002  T = 1.2 s
+    running Störmer–Verlet  h = 0.0004  T = 1.2 s
+    running Explicit Euler  h = 1e-05   T = 1.2 s
+    running Explicit Euler  h = 2e-05   T = 1.2 s
+  ! explicit_euler blew up at t = 0.9720 s
+    running Explicit Euler  h = 5e-05   T = 1.2 s
+  ! explicit_euler blew up at t = 0.5408 s
+    running Explicit Euler  h = 0.0001  T = 1.2 s
+  ! explicit_euler blew up at t = 0.3187 s
+    running Implicit Euler  h = 0.0001  T = 1.2 s
+    running Implicit Euler  h = 0.0002  T = 1.2 s
+    running Implicit Euler  h = 0.0005  T = 1.2 s
+    running Implicit Euler  h = 0.001   T = 1.2 s
+    running Implicit Euler  h = 0.002   T = 1.2 s
+    saved figures/e2_energy_vs_h.png
+    saved figures/e2_error_vs_h.png
+    Verlet h = 5e-05: largest |energy error| = 2.930e-04 J (0.030% of ball energy)
+    Verlet h = 0.0001: largest |energy error| = 6.063e-04 J (0.062% of ball energy)
+    Verlet h = 0.0002: largest |energy error| = 4.294e-03 J (0.438% of ball energy)
+    Verlet h = 0.0004: largest |energy error| = 1.468e-01 J (14.968% of ball energy)
+    Implicit Euler h = 0.0001: energy lost by T = 1.150e-01 J (11.7% of ball energy)
+    Implicit Euler h = 0.0002: energy lost by T = 1.545e-01 J (15.7% of ball energy)
+    Implicit Euler h = 0.0005: energy lost by T = 2.240e-01 J (22.8% of ball energy)
+    Implicit Euler h = 0.001: energy lost by T = 3.320e-01 J (33.8% of ball energy)
+    Implicit Euler h = 0.002: energy lost by T = 5.336e-01 J (54.4% of ball energy)
+    Explicit Euler h = 1e-05: energy gained by t = 0.2 s = 5.914e-05 J
+    Explicit Euler h = 2e-05: energy gained by t = 0.2 s = 1.191e-04 J
+    Explicit Euler h = 5e-05: energy gained by t = 0.2 s = 3.050e-04 J
+    Explicit Euler h = 0.0001: energy gained by t = 0.2 s = 4.432e-01 J
+    Slopes between neighbouring h (log-log): Verlet 1.05, 2.82, 5.10; Implicit Euler 0.43, 0.41, 0.57, 0.68; Explicit Euler 1.01, 1.03, 10.51
+    Note: the trampoline does not follow the clean slopes of the single oscillator. Verlet's energy jumps only at impacts (contact force is not smooth); Implicit Euler removes ALL the energy of the fastest sheet vibrations even at small h, so its loss shrinks slower than h.
+=== e4 ===
+    Fastest vibration, flat sheet:        w_max = 1389 rad/s -> Verlet limit 2/w = 1.44e-03 s
+    Fastest vibration, ball pressed in:   w_max = 3061 rad/s -> Verlet limit 2/w = 6.53e-04 s
+    Verlet h = 0.0002: largest |energy error| = 0.00429 J -> stable
+    running Störmer–Verlet  h = 0.0003  T = 1.2 s
+    Verlet h = 0.0003: largest |energy error| = 0.0111 J -> stable
+    Verlet h = 0.0004: largest |energy error| = 0.147 J -> stable
+    running Störmer–Verlet  h = 0.0005  T = 1.2 s
+    Verlet h = 0.0005: largest |energy error| = 0.0279 J -> stable
+    running Störmer–Verlet  h = 0.0006  T = 1.2 s
+    Verlet h = 0.0006: largest |energy error| = 38.4 J -> UNSTABLE
+    running Störmer–Verlet  h = 0.0007  T = 1.2 s
+    Verlet h = 0.0007: largest |energy error| = 54.5 J -> UNSTABLE
+    running Störmer–Verlet  h = 0.0008  T = 1.2 s
+    Verlet h = 0.0008: largest |energy error| = 4.06e+03 J -> UNSTABLE
+    running Störmer–Verlet  h = 0.001   T = 1.2 s
+    Verlet h = 0.001: largest |energy error| = 1.21e+05 J -> UNSTABLE
+    running Störmer–Verlet  h = 0.0012  T = 1.2 s
+  ! stormer_verlet blew up at t = 0.3492 s
+    Verlet h = 0.0012: largest |energy error| = inf J -> UNSTABLE (exploded at t = 0.348 s)
+    running Störmer–Verlet  h = 0.0014  T = 1.2 s
+  ! stormer_verlet blew up at t = 0.3444 s
+    Verlet h = 0.0014: largest |energy error| = inf J -> UNSTABLE (exploded at t = 0.343 s)
+    running Störmer–Verlet  h = 0.0016  T = 1.2 s
+  ! stormer_verlet blew up at t = 0.0576 s
+    Verlet h = 0.0016: largest |energy error| = inf J -> UNSTABLE (exploded at t = 0.056 s)
+    Explicit Euler h = 1e-05: energy error passes the ball's energy at t = 0.49200000000000005 s
+    Explicit Euler h = 2e-05: energy error passes the ball's energy at t = 0.404 s
+    Explicit Euler h = 5e-05: energy error passes the ball's energy at t = 0.36000000000000004 s
+    Explicit Euler h = 0.0001: energy error passes the ball's energy at t = 0.20600000000000002 s
+    running Explicit Euler  h = 0.0002  T = 1.2 s
+  ! explicit_euler blew up at t = 0.1640 s
+    Explicit Euler h = 0.0002: energy error passes the ball's energy at t = 0.10600000000000001 s
+    running Explicit Euler  h = 0.0005  T = 1.2 s
+  ! explicit_euler blew up at t = 0.0785 s
+    Explicit Euler h = 0.0005: energy error passes the ball's energy at t = 0.05 s
+    Implicit Euler h = 0.0001: finite = True, energy lost by T = 11.7% of the ball's energy
+    Implicit Euler h = 0.0002: finite = True, energy lost by T = 15.7% of the ball's energy
+    Implicit Euler h = 0.0005: finite = True, energy lost by T = 22.8% of the ball's energy
+    Implicit Euler h = 0.001: finite = True, energy lost by T = 33.8% of the ball's energy
+    Implicit Euler h = 0.002: finite = True, energy lost by T = 54.4% of the ball's energy
+    running Implicit Euler  h = 0.005   T = 1.2 s
+    Implicit Euler h = 0.005: finite = True, energy lost by T = -109.8% of the ball's energy  -> BALL FELL THROUGH THE SHEET (contact not resolved; energy meaningless)
+    saved figures/e4_stability.png
+done

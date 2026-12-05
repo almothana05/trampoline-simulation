@@ -1,0 +1,3 @@
+Störmer–Verlet: errors 1.45e-02, 3.62e-03, 9.04e-04, 2.26e-04, 5.65e-05, 1.41e-05; fitted order 2.00
+Explicit Euler: errors 1.68e+00, 6.46e-01, 2.84e-01, 1.33e-01, 6.45e-02, 3.17e-02; fitted order 1.05
+Implicit Euler: errors 6.30e-01, 3.93e-01, 2.21e-01, 1.17e-01, 6.06e-02, 3.08e-02; fitted order 0.95

@@ -1,0 +1,28 @@
+﻿=== movies ===
+    making movies (about a minute)...
+    running Störmer–Verlet  h = 0.0001  T = 1.2 s
+    running Störmer–Verlet  h = 0.0005  T = 1.2 s
+    running Explicit Euler  h = 0.0005  T = 1.2 s
+  ! explicit_euler blew up at t = 0.0785 s
+    running Implicit Euler  h = 0.0005  T = 1.2 s
+    running Störmer–Verlet  h = 0.0001  T = 4.0 s damping = 2.0
+    saved movies/trampoline_verlet.gif, compare_methods.gif, ball_comes_to_rest.gif
+=== recordings ===
+    making recordings (about 5 minutes)...
+    saved movies/rec1_verlet_energy.gif
+    running Explicit Euler  h = 0.0001  T = 1.2 s
+  ! explicit_euler blew up at t = 0.3187 s
+    running Implicit Euler  h = 0.0001  T = 1.2 s
+    saved movies/rec2_three_methods_same_h.gif
+    running Explicit Euler  h = 5e-05   T = 1.2 s
+  ! explicit_euler blew up at t = 0.5408 s
+    running Explicit Euler  h = 1e-05   T = 1.2 s
+    saved movies/rec3_explicit_euler_smaller_h.gif
+    running Störmer–Verlet  h = 0.0006  T = 1.2 s
+    running Störmer–Verlet  h = 0.0012  T = 1.2 s
+  ! stormer_verlet blew up at t = 0.3492 s
+    saved movies/rec4_verlet_stability_limit.gif
+    running Implicit Euler  h = 0.001   T = 1.2 s
+    running Implicit Euler  h = 0.005   T = 1.2 s
+    saved movies/rec5_implicit_euler_bigger_h.gif
+done

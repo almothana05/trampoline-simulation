@@ -1,0 +1,7 @@
+Bounce height, Verlet h = 0.0001: 0.474 m (dropped from 0.5 m)
+Bounce height, Implicit Euler h = 0.0001: 0.458 m
+Bounce height, Implicit Euler h = 0.0005: 0.427 m
+Bounce height, Implicit Euler h = 0.001: 0.394 m
+Bounce height, Implicit Euler h = 0.002: 0.339 m
+Bounce height, Verlet h = 0.0002: 0.473 m
+Bounce height, Verlet h = 0.0004: 0.482 m

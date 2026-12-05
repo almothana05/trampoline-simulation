@@ -1,0 +1,3 @@
+Störmer–Verlet (h = 0.0001): largest |energy change| before blow-up = 0.000606 J; energy change at end = +0.000261 J; error > ball energy at t = None; stopped early (exploded): False at t = 1.200 s; runtime 2.9 s
+Explicit Euler (h = 0.0001): largest |energy change| before blow-up = 3.7e+11 J; energy change at end = +3.7e+11 J; error > ball energy at t = 0.20600000000000002; stopped early (exploded): True at t = 0.318 s; runtime 0.4 s
+Implicit Euler (h = 0.0001): largest |energy change| before blow-up = 0.115 J; energy change at end = -0.115 J; error > ball energy at t = None; stopped early (exploded): False at t = 1.200 s; runtime 82.5 s

@@ -1,0 +1,15 @@
+Verlet h = 5e-05: largest |energy error| = 2.930e-04 J (0.030% of ball energy)
+Verlet h = 0.0001: largest |energy error| = 6.063e-04 J (0.062% of ball energy)
+Verlet h = 0.0002: largest |energy error| = 4.294e-03 J (0.438% of ball energy)
+Verlet h = 0.0004: largest |energy error| = 1.468e-01 J (14.968% of ball energy)
+Implicit Euler h = 0.0001: energy lost by T = 1.150e-01 J (11.7% of ball energy)
+Implicit Euler h = 0.0002: energy lost by T = 1.545e-01 J (15.7% of ball energy)
+Implicit Euler h = 0.0005: energy lost by T = 2.240e-01 J (22.8% of ball energy)
+Implicit Euler h = 0.001: energy lost by T = 3.320e-01 J (33.8% of ball energy)
+Implicit Euler h = 0.002: energy lost by T = 5.336e-01 J (54.4% of ball energy)
+Explicit Euler h = 1e-05: energy gained by t = 0.2 s = 5.914e-05 J
+Explicit Euler h = 2e-05: energy gained by t = 0.2 s = 1.191e-04 J
+Explicit Euler h = 5e-05: energy gained by t = 0.2 s = 3.050e-04 J
+Explicit Euler h = 0.0001: energy gained by t = 0.2 s = 4.432e-01 J
+Slopes between neighbouring h (log-log): Verlet 1.05, 2.82, 5.10; Implicit Euler 0.43, 0.41, 0.57, 0.68; Explicit Euler 1.01, 1.03, 10.51
+Note: the trampoline does not follow the clean slopes of the single oscillator. Verlet's energy jumps only at impacts (contact force is not smooth); Implicit Euler removes ALL the energy of the fastest sheet vibrations even at small h, so its loss shrinks slower than h.
