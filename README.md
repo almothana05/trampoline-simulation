@@ -134,7 +134,7 @@ and 2.00. On the trampoline the dent stays symmetric to within 6 × 10⁻¹³ m 
 ## 5. Evaluation
 
 Every run simulates 1.2 s: the ball falls, hits the sheet at 0.32 s, rebounds to about 0.47 m and lands again at about
-1.1 s. All runs are undamped.
+1.1 s. All runs are undamped except in Section 5.5.
 
 ### 5.1 Theory check on a single oscillator
 
@@ -225,6 +225,18 @@ against Störmer–Verlet.*
 
 *Video 6. Implicit Euler: the ball bounces lower as h grows, and at 5 ms it falls through the sheet.
 ([MP4](movies/rec5_implicit_euler_bigger_h.mp4))*
+
+### 5.5 Physical versus numerical dissipation
+
+To add real friction, every particle gets a drag force F = −γmv, so the energy falls at the rate dE/dt = −2γT. With
+γ = 0.5 s⁻¹, Störmer–Verlet loses 0.3915 J by 1.2 s at h = 0.1 ms and 0.3917 J at 0.05 ms: the loss does not depend
+on h, so it belongs to the model. Implicit Euler without drag loses a similar 0.115–0.534 J, but the amount depends on
+h. One run cannot tell the two apart; refining h can (Figure 5).
+
+![Figure 5: physical versus numerical dissipation](figures/e6_physical_vs_numerical.png)
+
+*Figure 5. Left: physical drag with Störmer–Verlet; the curves for h = 0.1 ms (solid) and 0.05 ms (dashed) coincide.
+Right: numerical dissipation of implicit Euler without drag, for several h.*
 
 ## 6. Conclusion
 
