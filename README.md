@@ -178,19 +178,20 @@ went into making the sheet vibrate, and that energy is still in the system.
 ### The recordings (`movies/rec*.mp4`, and the same as `.gif`)
 
 Every movie is saved twice: `.mp4` is a normal video (small, plays on phones and in PowerPoint), and `.gif` works in any
-web page or document. The MP4 copy needs `pip install imageio-ffmpeg` (already installed on this computer).
+web page or document. The submitted zip file has only the `.mp4` copies; the `.gif` copies (24 MB) are on GitHub.
+The MP4 copy needs `pip install imageio-ffmpeg` (already installed on this computer).
 Slow motion (4×): 1 second of simulation lasts 4 seconds in the movie. The 3D view is on top, and a graph draws itself underneath
 (the dotted line is "now"). Under each title, the **energy error** is shown in black (good), orange (more than 5% wrong) or red (garbage).
 Make them again with `python experiments.py recordings` (about 5 min).
 
 | Recording | What to watch for |
 |---|---|
-| `rec1_verlet_energy.gif` | Energy moves from height → movement → stretch and back, but the black **TOTAL** line stays flat at 0. |
-| `rec2_three_methods_same_h.gif` | Same time step for all three: Verlet stays at 0, Explicit Euler shoots up and explodes, Implicit Euler slowly sinks (energy lost). |
-| `rec3_explicit_euler_smaller_h.gif` | Making the step 10× smaller does not save Explicit Euler. It only explodes later. |
-| `rec4_verlet_stability_limit.gif` | Verlet at 0.5 ms is fine; at 0.6 ms it goes unstable; at 1.2 ms it explodes. The limit is real. |
-| `rec5_implicit_euler_bigger_h.gif` | Bigger Implicit Euler steps give lower bounces; at 5 ms the ball falls straight through the sheet. |
-| `rec6_same_cost.gif` | About the same computer time for each method (5–10 s, from E7): Verlet bounces back to 0.47 m, Explicit Euler explodes in the first impact, Implicit Euler only reaches 0.34 m. |
+| `rec1_verlet_energy.mp4` | Energy moves from height → movement → stretch and back, but the black **TOTAL** line stays flat at 0. |
+| `rec2_three_methods_same_h.mp4` | Same time step for all three: Verlet stays at 0, Explicit Euler shoots up and explodes, Implicit Euler slowly sinks (energy lost). |
+| `rec3_explicit_euler_smaller_h.mp4` | Making the step 10× smaller does not save Explicit Euler. It only explodes later. |
+| `rec4_verlet_stability_limit.mp4` | Verlet at 0.5 ms is fine; at 0.6 ms it goes unstable; at 1.2 ms it explodes. The limit is real. |
+| `rec5_implicit_euler_bigger_h.mp4` | Bigger Implicit Euler steps give lower bounces; at 5 ms the ball falls straight through the sheet. |
+| `rec6_same_cost.mp4` | About the same computer time for each method (5–10 s, from E7): Verlet bounces back to 0.47 m, Explicit Euler explodes in the first impact, Implicit Euler only reaches 0.34 m. |
 
 **The one sentence to remember:** total energy should stay constant, so its change measures the method's error.
 Verlet keeps it, Explicit Euler adds energy until it explodes, and Implicit Euler removes energy like fake friction.
