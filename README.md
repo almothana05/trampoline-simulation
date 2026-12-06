@@ -1,198 +1,273 @@
-# Trampoline simulation (AMCS 255 final project)
+# Trampoline Simulation: Comparing Time Integration Schemes
 
-A beginner's guide to what this project does and how the code works.
+AMCS 255 Advanced Computational Physics, final project · Almothana Alzahrani · December 2026
 
----
+This README is the project report. The six videos are animated GIFs that play inline on GitHub and in most Markdown
+viewers; each one also has an MP4 copy in `movies/`. All videos run in 4× slow motion, with a graph that draws itself
+underneath (the dotted line is "now").
 
-## 1. The project in one paragraph
+## 1. Introduction
 
-We build a trampoline on the computer, drop a ball on it, and watch what happens.
-The question:
+We drop a ball on a trampoline, modelled as a grid of point masses joined by springs, and compare three time
+integration schemes: Störmer–Verlet, explicit Euler and implicit Euler. The model has no physical damping, so its total
+energy is exactly conserved, and any change in the simulated energy is an error of the integrator.
 
-> **The computer moves time forward in small jumps. Does the method used for those jumps change the result?**
+Störmer–Verlet keeps the energy error small and bounded. Explicit Euler gains energy at every step and survives the
+1.2 s simulation only with h ≤ 2 µs. Implicit Euler never explodes, but it removes energy, so the ball bounces lower as
+h grows. For the same accuracy, Störmer–Verlet is about 200 times cheaper than explicit Euler and 4,000 times cheaper
+than implicit Euler.
 
-We compare three methods (Störmer–Verlet, Explicit Euler, Implicit Euler) by watching
-one number: the **total energy**. Real physics keeps it constant, so any change is the method's fault.
+## 2. Mathematical model
 
----
+The sheet is a 21 × 21 grid of point masses, 1 m wide and initially flat at z = 0, each joined to its four neighbours
+by springs. The 80 border nodes are fixed to the frame. The ball is one more point mass, with radius R, released above
+the centre. Using only the 361 free nodes and the ball as coordinates removes the fixed-border constraints:
+q ∈ ℝ¹⁰⁸⁶, with a diagonal mass matrix M.
 
-## 2. The physics in 5 ideas
+**Potential energy.** Springs (the set S of the 760 springs with at least one free end), gravity, and contact between
+the ball centre x\_b and the nodes:
 
-**Idea 1: the sheet is a grid of small masses joined by springs.**
-
+```math
+V(q) = \sum_{(i,j)\in S} \frac{k}{2}\left(\lVert x_i - x_j\rVert - L_0\right)^2 + \sum_{i} m_i\, g\, z_i + \sum_{i\,\in\,\text{nodes}} \frac{k_c}{2}\,\max\!\left(0,\; R - \lVert x_i - x_b\rVert\right)^2
 ```
-#---#---#---#---#     #   = border node: FIXED (nailed to the frame)
-|   |   |   |   |     o   = inner node: free to move
-#---o---o---o---#     - | = spring
-|   |   |   |   |
-#---o---o---o---#     The ball is one more mass, with a radius.
-|   |   |   |   |
-#---#---#---#---#
+
+**Equations of motion.** With kinetic energy T = ½ q̇ᵀ M q̇ and Lagrangian L = T − V, the Euler–Lagrange equations give
+
+```math
+M\,\ddot q = F(q) = -\nabla V(q), \qquad H(q, p) = \tfrac12\, p^\top M^{-1} p + V(q) = \text{const.}
 ```
 
-Our grid is 21 × 21 nodes on a 1 m × 1 m square, so the nodes are 5 cm apart.
+L does not depend explicitly on time, so the energy H is conserved (Noether's theorem). H is the quantity we monitor
+in every experiment.
 
-**Idea 2: springs follow Hooke's law.**
-A spring pulls back with force = k × (how much it is stretched).
-We make every spring's natural ("rest") length 90% of the node spacing, so the springs
-start out **stretched**. That makes the sheet tight like a real trampoline. A loose
-sheet would sag like a wet towel.
+**Pre-tension and contact.** The spring rest length is L₀ = 0.9a (grid spacing a = 0.05 m), so the sheet starts under
+tension like a real trampoline; without it, a flat sheet has no first-order restoring force against vertical
+displacement. Contact is a penalty potential: a stiff spring that acts only while a node is inside the ball. It
+conserves energy, but its second derivative jumps at first touch, which limits the integrators' accuracy during
+impacts (Section 5.3).
 
-**Idea 3: every force comes with an energy.**
+**Parameters.** Sheet mass 0.5 kg (1.13 g per node), spring stiffness k = 500 N/m, ball mass M\_b = 0.2 kg and radius
+R = 0.08 m (larger than a, so it cannot slip between nodes), drop height 0.5 m above the sheet, contact stiffness
+k\_c = 10⁴ N/m, g = 9.81 m/s². The ball's drop energy, M\_b g · 0.5 m = 0.98 J, is the reference scale for energy
+errors.
 
-| Force | Its energy | In words |
-|---|---|---|
-| Spring | ½ · k · stretch² | energy stored in a stretched spring |
-| Gravity | m · g · height | higher = more energy |
-| Contact (ball pushing sheet) | ½ · k_contact · overlap² | a very stiff spring that only exists while touching |
-| (motion) | ½ · m · speed² | **kinetic energy**: energy of moving |
+## 3. Numerical integration schemes
 
-**Idea 4: the total energy never changes** (when there is no friction).
-Energy only moves between forms:
-- The ball falls: gravity energy turns into kinetic energy.
-- It hits the sheet: kinetic energy turns into spring energy (the sheet stretches).
-- The sheet throws it back up: spring energy turns into kinetic, then gravity energy.
+All three schemes advance the first-order system q̇ = v, M v̇ = F(q) by a time step h. They differ in where the
+velocity and the force are evaluated.
 
-The **sum** stays the same. This is why total energy is our test: if it changes in the simulation, the time-stepping method made an error.
+**Explicit Euler** uses only the current state:
 
-**Idea 5: Newton's 2nd law, a = F / m.**
-If we know all the forces, we know every acceleration. Acceleration tells us how the
-velocity changes, and velocity tells us how the position changes.
+```math
+q_{n+1} = q_n + h\,v_n, \qquad v_{n+1} = v_n + h\,M^{-1}F(q_n)
+```
 
----
+**Störmer–Verlet** (velocity form: half kick, drift, half kick) is also explicit and needs one force evaluation per
+step:
 
-## 3. How the computer moves time forward
+```math
+v_{n+\frac12} = v_n + \tfrac{h}{2}M^{-1}F(q_n), \qquad q_{n+1} = q_n + h\,v_{n+\frac12}, \qquad v_{n+1} = v_{n+\frac12} + \tfrac{h}{2}M^{-1}F(q_{n+1})
+```
 
-The computer can't follow smooth motion. It takes small **time steps** of length `h`
-(we use h = 0.0001 s, so 10,000 steps per second of motion).
+**Implicit Euler** evaluates velocity and force at the end of the step:
 
-The recipe for one step is called an **integrator**. Here are the three in plain words:
+```math
+q_{n+1} = q_n + h\,v_{n+1}, \qquad v_{n+1} = v_n + h\,M^{-1}F(q_{n+1})
+```
 
-| Method | Recipe for one step | What goes wrong |
-|---|---|---|
-| **Explicit Euler** | Use the *current* velocity to move and the *current* force to change the velocity. | It always overshoots a little, so the energy **grows** step after step until the simulation explodes. |
-| **Implicit Euler** | Use the force at the *end* of the step (you have to solve an equation to find it). | It always undershoots a little, so the energy **shrinks**, like fake friction. This is called *numerical dissipation*. |
-| **Störmer–Verlet** | Half kick, drift, half kick (below). | Energy wiggles slightly but **never drifts away**. This is the good one. |
+This is a nonlinear system for vₙ₊₁, solved with Newton's method (K = ∂F/∂q is the stiffness matrix):
 
-**Störmer–Verlet, step by step:**
-1. **Half kick:** update the velocity using half a step's worth of acceleration.
-2. **Drift:** move every position forward by a full step using that velocity.
-3. **Half kick:** compute the forces at the new positions and add the other half to the velocity.
+```math
+r(v_{n+1}) = M\,(v_{n+1} - v_n) - h\,F(q_n + h\,v_{n+1}) = 0, \qquad \left(M - h^2 K\right)\delta = -r, \qquad v_{n+1} \leftarrow v_{n+1} + \delta
+```
 
-Because it is **symmetric** (half, full, half), the error from one step cancels the error of the next.
-The technical name for this property is **symplectic**.
+**Linear analysis.** Near equilibrium the sheet splits into normal modes q̈ = −ω²q. For one mode with energy
+E = ½(v² + ω²q²), each Euler step multiplies the energy by a fixed factor:
 
----
+```math
+E_{n+1}^{\text{explicit}} = \left(1 + h^2\omega^2\right) E_n, \qquad E_{n+1}^{\text{implicit}} = \frac{E_n}{1 + h^2\omega^2}
+```
 
-## 4. The files
+Explicit Euler gains energy for every h > 0, so it is unstable for any undamped oscillation. Implicit Euler is
+unconditionally stable but dissipates energy, most strongly in the fastest modes.
+
+Störmer–Verlet is symplectic: its one-step map has determinant exactly 1, like the exact flow (explicit Euler:
+1 + h²ω², implicit Euler: 1/(1 + h²ω²)). It conserves a modified energy exactly:
+
+```math
+\tilde E = \tfrac12 v^2 + \tfrac12\,\omega^2 \left(1 - \tfrac{h^2\omega^2}{4}\right) q^2
+```
+
+The true energy therefore oscillates within a relative band of about h²ω²/4 and does not drift. The modified energy is
+positive definite only if hω < 2, which gives the stability limit h < 2/ω\_max.
+
+| Scheme | Order | Energy per step (one mode) | Stability |
+| --- | --- | --- | --- |
+| Explicit Euler | 1 | × (1 + h²ω²), grows | never (undamped) |
+| Implicit Euler | 1 | ÷ (1 + h²ω²), decays | always |
+| Störmer–Verlet | 2 | bounded oscillation, no drift | h < 2/ω\_max |
+
+## 4. Implementation
+
+The code is written in Python with NumPy, SciPy (sparse linear algebra) and Matplotlib. Positions and velocities are
+P × 3 arrays, and fixed border nodes get zero acceleration. Spring and contact forces are computed for all springs and
+nodes at once with vectorized NumPy operations.
+
+**Stiffness matrix.** Implicit Euler needs K = ∂F/∂q. Each spring or active contact couples particles i and j through
+a 3 × 3 block G, which enters K as +G on the diagonal blocks and −G off the diagonal. With u the unit vector along the
+link and ℓ its length:
+
+```math
+G_{\text{spring}} = -k\left[u u^\top + \left(1 - \frac{L_0}{\ell}\right)\left(I - u u^\top\right)\right], \qquad G_{\text{contact}} = k_c\left[\frac{R - d}{d}\left(I - u u^\top\right) - u u^\top\right]
+```
+
+K is assembled as a sparse matrix on the free degrees of freedom. Newton's method starts from vₙ₊₁ = vₙ, solves
+(M − h²K)δ = −r with a sparse direct solver until max|δ| < 10⁻¹⁰ m/s, and converges in 2–4 iterations. One implicit
+step costs about 10 ms, an explicit step about 0.15 ms. For the stability limit, ω\_max is the square root of the
+largest eigenvalue of M^(−1/2)(−K)M^(−1/2), computed with a sparse eigensolver (Lanczos).
+
+**Verification.** `tests.py` runs 13 checks, and all pass. Forces match −∇V and K matches ∂F/∂q to finite differences
+(relative differences 2.5 × 10⁻⁸ and 6.6 × 10⁻⁹). On a single oscillator with hω = 0.1, the Euler energy factors after
+50 steps are exactly (1.01)^±50, the Störmer–Verlet error stays below h²ω²/4, and the measured orders are 0.99, 1.01
+and 2.00. On the trampoline the dent stays symmetric to within 6 × 10⁻¹³ m and the border never moves.
+
+## 5. Evaluation
+
+Every run simulates 1.2 s: the ball falls, hits the sheet at 0.32 s, rebounds to about 0.47 m and lands again at about
+1.1 s. All runs are undamped.
+
+### 5.1 Theory check on a single oscillator
+
+On one mass on a spring (ω = 1, h = 0.1, 300 steps) the energies match the linear analysis exactly: explicit Euler ends
+at 19.79 = (1.01)³⁰⁰ times its starting energy, implicit Euler at 0.0505 = (1.01)⁻³⁰⁰, and Störmer–Verlet at 0.9976,
+inside its h²ω²/4 band (Figure 1).
+
+![Figure 1: one mass on a spring, phase space and energy for the three schemes](figures/e0_oscillator.png)
+
+*Figure 1. One mass on a spring. Left: phase space; explicit Euler spirals out, implicit Euler spirals in,
+Störmer–Verlet stays on a closed curve. Right: energy, with the theoretical factors dotted.*
+
+### 5.2 Energy at equal time step
+
+At h = 10⁻⁴ s the three schemes separate clearly (Figure 2, Videos 1 and 2):
+
+- **Störmer–Verlet.** The energy is constant in free flight and jumps by at most 6.1 × 10⁻⁴ J (0.06%) while the ball
+  touches the sheet.
+- **Explicit Euler.** The energy grows from the first step: gravity sets the sheet vibrating, and every vibration gains
+  a factor (1 + h²ω²) per step. The error passes the ball's energy at 0.21 s.
+- **Implicit Euler.** The energy falls slowly in flight and sharply at each impact, to −0.115 J (11.7%) at 1.2 s. An
+  impact excites fast sheet vibrations, which implicit Euler damps at the rate hω² (25 s⁻¹ at ω = 500 rad/s).
+
+![Figure 2: total energy change of the three schemes at h = 1e-4 s](figures/e1_energy_same_h.png)
+
+*Figure 2. Change of total energy at h = 10⁻⁴ s. Left: all three schemes (symmetric log scale). Right: Störmer–Verlet
+and implicit Euler (linear scale). Grey bands: the ball touches the sheet.*
+
+![Video 1: Störmer–Verlet, energy changes form but the total stays constant](movies/rec1_verlet_energy.gif)
+
+*Video 1. Störmer–Verlet: energy moves from height to motion to stretch and back, but the total stays flat at 0.
+([MP4](movies/rec1_verlet_energy.mp4))*
+
+![Video 2: the same time step for all three schemes](movies/rec2_three_methods_same_h.gif)
+
+*Video 2. The same time step for all three schemes: Störmer–Verlet stays at 0, explicit Euler shoots up and explodes,
+implicit Euler slowly loses energy. ([MP4](movies/rec2_three_methods_same_h.mp4))*
+
+### 5.3 Time step, stability and cost
+
+We ran all three schemes on one grid of 20 time steps, from 1 µs to 5 ms. Figure 3 shows the energy over time for some
+of them.
+
+- **Störmer–Verlet** has the smallest error at every step. The error shrinks roughly as h² (6.7 × 10⁻⁸ J at 1 µs,
+  6.1 × 10⁻⁴ J at 0.1 ms), but at larger steps the non-smooth contact force makes the impact jumps irregular (0.15 J at
+  0.4 ms). It is stable up to 0.5 ms; at 0.6–1 ms the energy blows up during the impact, and from 1.2 ms the run
+  explodes (Video 4). Theory predicts 2/ω\_max = 0.65 ms with the ball pressed in (ω\_max = 3061 rad/s), against
+  1.44 ms for the flat sheet, so the contact stiffness sets the step.
+- **Explicit Euler** survives the 1.2 s only at h = 1 and 2 µs (errors of 3.4% and 14.6% of the ball's energy). At 5
+  and 10 µs the energy is ruined, and from 20 µs the run explodes. A smaller step only delays the blow-up (Video 3).
+- **Implicit Euler** never explodes, but it loses energy: 54% at 2 ms and still 2.0% at 1 µs. The loss shrinks far
+  more slowly than h (local slopes 0.15–0.8), because the fast sheet vibrations lose all their energy unless
+  hω\_max²T ≪ 1. At 5 ms the ball moves about 15 mm per step and passes through the sheet: unconditional stability
+  does not guarantee a meaningful result.
+
+![Figure 3: total energy change for several time steps, per scheme](figures/e2_energy_vs_h.png)
+
+*Figure 3. Change of total energy for several time steps. Left: Störmer–Verlet. Middle: explicit Euler (symmetric log
+scale). Right: implicit Euler.*
+
+![Video 3: explicit Euler with a 10× smaller step](movies/rec3_explicit_euler_smaller_h.gif)
+
+*Video 3. Explicit Euler with a 10× smaller step only explodes later. ([MP4](movies/rec3_explicit_euler_smaller_h.mp4))*
+
+![Video 4: Störmer–Verlet at 0.5, 0.6 and 1.2 ms](movies/rec4_verlet_stability_limit.gif)
+
+*Video 4. Störmer–Verlet at 0.5 ms is fine; at 0.6 ms it goes unstable; at 1.2 ms it explodes.
+([MP4](movies/rec4_verlet_stability_limit.mp4))*
+
+![Video 5: about the same computer time for each scheme](movies/rec6_same_cost.gif)
+
+*Video 5. About the same computer time for each scheme (5–10 s): Störmer–Verlet bounces back to 0.47 m, explicit Euler
+explodes in the first impact, implicit Euler reaches only 0.34 m. ([MP4](movies/rec6_same_cost.mp4))*
+
+### 5.4 Motion
+
+At h = 10⁻⁴ s the ball rebounds to 0.474 m with Störmer–Verlet and to 0.458 m with implicit Euler (Figure 4). Explicit
+Euler leaves the correct path at 0.27 s, before the impact, because the sheet's exploding vibrations hit the ball. With
+implicit Euler the rebound drops to 0.427, 0.394 and 0.339 m at h = 0.5, 1 and 2 ms (Video 6). Even Störmer–Verlet does
+not bring the ball back to 0.5 m: about 5% of the energy stays in the vibrating sheet, which is physical.
+
+![Figure 4: height of the ball over time](figures/e5_motion.png)
+
+*Figure 4. Height of the bottom of the ball. Top: all three schemes at h = 10⁻⁴ s. Bottom: implicit Euler for growing h
+against Störmer–Verlet.*
+
+![Video 6: implicit Euler with growing time steps](movies/rec5_implicit_euler_bigger_h.gif)
+
+*Video 6. Implicit Euler: the ball bounces lower as h grows, and at 5 ms it falls through the sheet.
+([MP4](movies/rec5_implicit_euler_bigger_h.mp4))*
+
+## 6. Conclusion
+
+For an undamped trampoline, Störmer–Verlet is the right choice. It is explicit, second order and needs one force
+evaluation per step, its energy error stays bounded, and for a given accuracy it is by far the cheapest. Its one
+requirement is h < 2/ω\_max, set here by the contact stiffness (0.5 ms measured, 0.65 ms predicted).
+
+Explicit Euler gains energy at every step, by exactly (1 + h²ω²) per mode, and needs h ≤ 2 µs just to survive one
+bounce.
+
+Implicit Euler never explodes, but each step costs about 70 times an explicit one, and it adds numerical dissipation.
+This loss is as large as realistic friction and depends on h, so it can be mistaken for physics; refining h separates
+the two. It also still needs a step small enough to resolve the contact.
+
+**Limitations.** The penalty contact is not smooth and sets the time step, contact is checked only at the nodes, and
+the springs model stretching but not bending. Smooth or constraint-based contact, smaller steps during impacts, or the
+implicit midpoint rule (symplectic and unconditionally stable for linear problems) could address this.
+
+## 7. Code and how to run it
+
+The zip file contains the code, all figures, the numbers behind them and the videos. The same files are at
+[github.com/almothana05/trampoline-simulation](https://github.com/almothana05/trampoline-simulation).
 
 | File | What it does |
-|---|---|
-| `model.py` | The physics: the grid, springs, ball, forces, energies, stiffness matrix, optional drag. |
-| `integrators.py` | The three time-stepping methods: Explicit Euler, Störmer–Verlet, Implicit Euler. |
-| `oscillator.py` | One mass on one spring. Its exact answer is known, so it's used for testing. |
-| `simulate.py` | Runs the step-after-step loop and records what happened. |
-| `tests.py` | 13 checks that the code does what the maths says. |
-| `experiments.py` | Every experiment and figure for the report. |
-| `plots.py`, `animate.py` | Turn results into pictures and GIF movies. |
-| `day1_demo.py` | The first demo (Verlet only). |
-| `figures/` | All the plots. |
-| `movies/` | The GIF animations. |
-| `results/` | The numbers behind every experiment, as text files. |
+| --- | --- |
+| `model.py` | The physics: grid, springs, ball, forces, energies, stiffness matrix |
+| `integrators.py` | The three time integration schemes |
+| `oscillator.py` | One mass on one spring, with a known exact answer (Section 5.1) |
+| `simulate.py` | The time-stepping loop that records each run |
+| `tests.py` | The 13 verification checks (Section 4) |
+| `experiments.py` | Every experiment, figure and video |
+| `plots.py`, `animate.py` | Plotting and video helpers |
+| `day1_demo.py` | A first demo (Störmer–Verlet only) |
+| `figures/`, `movies/`, `results/` | The figures, the videos (`.gif` and `.mp4`) and the numbers behind every experiment |
 
----
-
-## 5. How to run it
-
-You need Python 3 and the packages in `requirements.txt`.
+You need Python 3 and the packages in `requirements.txt`:
 
 ```
-git clone https://github.com/almothana05/trampoline-simulation.git
-cd trampoline-simulation
 pip install -r requirements.txt
-python tests.py          # about 30 s: should end with "13 of 13 checks passed"
-python experiments.py    # about 8 min: makes every figure, movie and number (except E7)
-python experiments.py e7 # redraws E7 from the saved runs in results/e7_grid/
-python day1_demo.py      # about 5 s: the first simple demo
+python tests.py          # about 30 s: ends with "13 of 13 checks passed"
+python experiments.py    # about 8 min: every figure, video and number except the time-step grid of Section 5.3
+python experiments.py e7 # recomputes the grid's numbers from the saved runs in results/e7_grid/
 ```
 
-You can run single experiments too, e.g. `python experiments.py e1 e5`.
-E7 is slow when its saved runs are missing (about 2 hours: Implicit Euler at 1 µs is 1.2 million Newton solves),
-so it only runs when you ask for it.
-
----
-
-## 6. What the Day 1 pictures show
-
-**`day1_motion.png`**: the ball (blue) falls, hits the sheet at about 0.32 s,
-pushes the centre down about 14 cm, and bounces back up. The orange line (the sheet's centre)
-keeps wiggling after the ball leaves. That's the sheet vibrating.
-
-The ball bounces a little lower each time (0.47 m, then 0.45 m). Energy isn't lost. Some of it
-went into making the sheet vibrate, and that energy is still in the system.
-
-**`day1_energy.png`**: the most important picture.
-- **Top:** the coloured lines swap energy back and forth: gravity goes down while kinetic goes up, and spring energy spikes at each impact.
-  The thick black **TOTAL** line stays flat at 0.
-- **Bottom:** zooms in on the total. The biggest change is about 0.0016 J, which is
-  only ~0.2% of the ball's energy. It changes only during the short moments when the ball
-  touches the sheet. Contact is the fastest, stiffest part of the motion, so a fixed time step finds it hardest.
-  Between bounces the total is perfectly flat.
-
-**`day1_snapshots.png`**: 3D pictures of the start and of the deepest moment.
-
----
-
-## 7. Words you'll see
-
-| Word | Meaning |
-|---|---|
-| node | one small mass in the sheet grid |
-| k (spring stiffness) | how hard a spring pulls per metre of stretch [N/m] |
-| rest length | the length at which a spring doesn't pull at all |
-| time step h | how far forward in time each jump goes |
-| integrator / scheme | the recipe for one time step |
-| energy drift | total energy slowly going up or down when it shouldn't |
-| stable / unstable | stays sensible / blows up to huge numbers |
-| symplectic | a property of Verlet that keeps energy error bounded forever |
-| numerical dissipation | energy lost because of the method, not real friction |
-| penalty contact | modelling a collision as a very stiff temporary spring |
-
----
-
-## 8. The results in plain words
-
-| Experiment | What it shows | Figure |
-|---|---|---|
-| E0 | On one mass on a spring, Explicit Euler spirals out, Implicit Euler spirals in, and Verlet goes round in a circle, exactly as the formulas predict. | `e0_oscillator.png` |
-| E1 | Same time step (0.0001 s): Verlet keeps the energy within 0.06%, Explicit Euler explodes by 0.3 s, Implicit Euler loses 12%. | `e1_energy_same_h.png` |
-| E2 | Bigger time steps: Verlet's error grows, Explicit Euler explodes sooner, Implicit Euler loses more energy. | `e2_energy_vs_h.png`, `e2_error_vs_h.png` |
-| E3 | Halving the time step halves the Euler errors (order 1) and quarters the Verlet error (order 2). | `e3_order.png` |
-| E4 | Verlet is safe below about 0.5 ms (contact sets the limit). Explicit Euler is never safe. Implicit Euler never explodes, but at 5 ms the ball falls through the sheet. | `e4_stability.png` |
-| E5 | With Implicit Euler the ball bounces lower and lower as the time step grows (0.46 m down to 0.34 m). | `e5_motion.png` |
-| E6 | Real friction gives the same energy loss for any small time step. Implicit Euler's fake friction changes with the time step. With strong drag the ball comes to rest. | `e6_*.png` |
-| E7 | All three methods on ONE grid of 20 time steps, 1 µs to 5 ms. Explicit Euler only works at 1–2 µs. Verlet's error shrinks 4× each time the step halves and it works up to 0.5 ms. Implicit Euler still loses 2% of the energy at 1 µs. For about 3% error, Verlet needs ~1 s of computer time, Explicit Euler ~250 s and Implicit Euler ~4,600 s. | `e7_grid.png` |
-
-![E7: energy error, cost and bounce height for every method and time step](figures/e7_grid.png)
-
-### The recordings (`movies/rec*.mp4`, and the same as `.gif`)
-
-Every movie is saved twice: `.mp4` is a normal video (small, plays on phones and in PowerPoint), and `.gif` works in any
-web page or document. The submitted zip file has only the `.mp4` copies; the `.gif` copies (24 MB) are on GitHub.
-The MP4 copy needs `pip install imageio-ffmpeg` (already installed on this computer).
-Slow motion (4×): 1 second of simulation lasts 4 seconds in the movie. The 3D view is on top, and a graph draws itself underneath
-(the dotted line is "now"). Under each title, the **energy error** is shown in black (good), orange (more than 5% wrong) or red (garbage).
-Make them again with `python experiments.py recordings` (about 5 min).
-
-| Recording | What to watch for |
-|---|---|
-| `rec1_verlet_energy.mp4` | Energy moves from height → movement → stretch and back, but the black **TOTAL** line stays flat at 0. |
-| `rec2_three_methods_same_h.mp4` | Same time step for all three: Verlet stays at 0, Explicit Euler shoots up and explodes, Implicit Euler slowly sinks (energy lost). |
-| `rec3_explicit_euler_smaller_h.mp4` | Making the step 10× smaller does not save Explicit Euler. It only explodes later. |
-| `rec4_verlet_stability_limit.mp4` | Verlet at 0.5 ms is fine; at 0.6 ms it goes unstable; at 1.2 ms it explodes. The limit is real. |
-| `rec5_implicit_euler_bigger_h.mp4` | Bigger Implicit Euler steps give lower bounces; at 5 ms the ball falls straight through the sheet. |
-| `rec6_same_cost.mp4` | About the same computer time for each method (5–10 s, from E7): Verlet bounces back to 0.47 m, Explicit Euler explodes in the first impact, Implicit Euler only reaches 0.34 m. |
-
-**The one sentence to remember:** total energy should stay constant, so its change measures the method's error.
-Verlet keeps it, Explicit Euler adds energy until it explodes, and Implicit Euler removes energy like fake friction.
-
+Single experiments run on their own too, e.g. `python experiments.py e1 e5`. Without the saved runs, `e7` takes about
+2 hours (implicit Euler at 1 µs is 1.2 million Newton solves). The MP4 videos need `pip install imageio-ffmpeg`.
